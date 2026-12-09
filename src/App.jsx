@@ -146,7 +146,7 @@ function SectionHeading({ label, title, id }) {
 function ProjectVisual({ project }) {
   const isRecruitment = project.id === 'careerlama'
   const nodes = isRecruitment
-    ? [{ icon: 'users', text: 'Jobseeker' }, { icon: 'wallet', text: 'Wallet' }, { icon: 'layers', text: 'Employer' }, { icon: 'support', text: 'RAG support' }]
+    ? [{ icon: 'users', text: 'Jobseeker' }, { icon: 'wallet', text: 'Wallet' }, { icon: 'layers', text: 'Employer' }, { icon: 'support', text: 'AI chatbot' }]
     : [{ icon: 'inbox', text: 'Meta leads' }, { icon: 'phone', text: 'Follow-ups' }, { icon: 'network', text: 'Routing' }, { icon: 'chart', text: 'Analytics' }]
 
   return (
