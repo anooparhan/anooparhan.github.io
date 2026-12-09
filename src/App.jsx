@@ -3,9 +3,9 @@ import { FaGithub, FaLinkedinIn } from 'react-icons/fa'
 import {
   LuActivity, LuArrowDown, LuArrowUpRight, LuBot, LuBraces, LuBrainCircuit, LuChartNoAxesColumnIncreasing,
   LuClock3, LuCloudUpload, LuCodeXml, LuDatabase, LuDownload, LuFileSearch, LuFileText,
-  LuGitBranch, LuGraduationCap, LuInbox, LuKeyRound, LuLayers3, LuMail, LuMapPin,
-  LuMenu, LuNetwork, LuPhone, LuPlug, LuRectangleEllipsis, LuSearch, LuServer, LuShieldCheck, LuSparkles, LuUsers,
-  LuWorkflow, LuX,
+  LuGitBranch, LuGraduationCap, LuHeadset, LuInbox, LuKeyRound, LuLayers3, LuMail, LuMapPin,
+  LuMenu, LuNetwork, LuPhone, LuPlug, LuRectangleEllipsis, LuSearch, LuServer, LuShieldCheck, LuUsers,
+  LuWallet, LuWorkflow, LuX,
 } from 'react-icons/lu'
 import {
   SiApachekafka, SiCelery, SiDjango, SiDocker, SiFastapi, SiGitlab, SiGunicorn,
@@ -31,8 +31,9 @@ const icons = {
   phone: LuPhone,
   server: LuServer,
   shield: LuShieldCheck,
-  sparkles: LuSparkles,
+  support: LuHeadset,
   users: LuUsers,
+  wallet: LuWallet,
   workflow: LuWorkflow,
 }
 
@@ -102,10 +103,10 @@ function Header() {
       <div className="container header-inner">
         <Brand />
         <nav className="main-nav" id="site-nav" aria-label="Main navigation" data-open={menuOpen}>
-          {sections.map(([text, href]) => <a key={href} href={href} onClick={() => setMenuOpen(false)}>{text}</a>)}
-          <a className="mobile-contact" href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
+          {sections.map(([text, href]) => <a key={href} href={href} data-section-link onClick={() => setMenuOpen(false)}>{text}</a>)}
+          <a className="mobile-contact" href="#contact" data-section-link onClick={() => setMenuOpen(false)}>Contact</a>
         </nav>
-        <a className="button header-contact" href="#contact">Get in touch <LuArrowUpRight aria-hidden="true" /></a>
+        <a className="button header-contact" href="#contact" data-section-link>Get in touch <LuArrowUpRight aria-hidden="true" /></a>
         <button className="icon-button menu-toggle" type="button" aria-controls="site-nav" aria-expanded={menuOpen} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} ref={menuToggle} onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <LuX aria-hidden="true" /> : <LuMenu aria-hidden="true" />}
         </button>
@@ -145,7 +146,7 @@ function SectionHeading({ label, title, id }) {
 function ProjectVisual({ project }) {
   const isRecruitment = project.id === 'careerlama'
   const nodes = isRecruitment
-    ? [{ icon: 'users', text: 'Jobseeker' }, { icon: 'file', text: 'Resumes' }, { icon: 'layers', text: 'Employer' }, { icon: 'sparkles', text: 'AI chatbot' }]
+    ? [{ icon: 'users', text: 'Jobseeker' }, { icon: 'wallet', text: 'Wallet' }, { icon: 'layers', text: 'Employer' }, { icon: 'support', text: 'RAG support' }]
     : [{ icon: 'inbox', text: 'Meta leads' }, { icon: 'phone', text: 'Follow-ups' }, { icon: 'network', text: 'Routing' }, { icon: 'chart', text: 'Analytics' }]
 
   return (
@@ -165,6 +166,8 @@ function ProjectVisual({ project }) {
 }
 
 function ProjectCard({ project, onOpen }) {
+  const highlights = project.architecture.flatMap((step, index) => step.highlight ? [{ ...step, index }] : [])
+
   return (
     <article className={`project-card theme-${project.theme}`} data-reveal>
       <ProjectVisual project={project} />
@@ -174,6 +177,17 @@ function ProjectCard({ project, onOpen }) {
         <h3>{project.name}</h3>
         <p className="project-description">{project.description}</p>
         <p className="project-contribution print-only">{project.contribution}</p>
+        {highlights.length > 0 && (
+          <ul className="project-highlights" aria-label="Featured contributions">
+            {highlights.map((step) => (
+              <li key={step.label}>
+                <button type="button" onClick={() => onOpen(project, step.index)}>
+                  <Icon name={step.icon} />{step.highlight}<LuArrowUpRight aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <ul className="tags" aria-label="Technologies">{project.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
         <button className="project-link" type="button" onClick={() => onOpen(project)} aria-label={`Explore ${project.name} case study`}>
           Explore case study <LuArrowUpRight aria-hidden="true" />
@@ -183,9 +197,9 @@ function ProjectCard({ project, onOpen }) {
   )
 }
 
-function ProjectDialog({ project, onClose }) {
+function ProjectDialog({ project, initialSelection, onClose }) {
   const dialog = useRef(null)
-  const [selection, setSelection] = useState(0)
+  const [selection, setSelection] = useState(initialSelection)
   const current = project.architecture[selection]
 
   function openDialog(element) {
@@ -211,8 +225,10 @@ function ProjectDialog({ project, onClose }) {
           ))}
         </div>
         <div className="system-detail" id="system-detail" aria-live="polite">
-          <h4>{current.label}</h4>
-          <p>{current.detail}</p>
+          <div className="system-detail-content" key={current.label}>
+            <h4>{current.label}</h4>
+            <p>{current.detail}</p>
+          </div>
         </div>
         <ul className="tags" aria-label="Technologies">{project.stack.map((tech) => <li key={tech}>{tech}</li>)}</ul>
       </div>
@@ -317,7 +333,11 @@ function Contact() {
 }
 
 export default function App() {
-  const [openProject, setOpenProject] = useState(null)
+  const [openCase, setOpenCase] = useState(null)
+
+  function openProject(project, initialSelection = 0) {
+    setOpenCase({ project, initialSelection })
+  }
 
   return (
     <div id="top">
@@ -332,7 +352,7 @@ export default function App() {
         <section className="container section work-section" id="work" aria-labelledby="work-title">
           <div data-reveal><SectionHeading label="Projects" title="Selected work." id="work-title" /></div>
           <div className="projects-grid">
-            {projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={setOpenProject} />)}
+            {projects.map((project) => <ProjectCard key={project.id} project={project} onOpen={openProject} />)}
           </div>
         </section>
         <Experience />
@@ -351,7 +371,7 @@ export default function App() {
           </div>
         </div>
       </footer>
-      {openProject && <ProjectDialog key={openProject.id} project={openProject} onClose={() => setOpenProject(null)} />}
+      {openCase && <ProjectDialog project={openCase.project} initialSelection={openCase.initialSelection} onClose={() => setOpenCase(null)} />}
     </div>
   )
 }

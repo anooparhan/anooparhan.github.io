@@ -6,18 +6,39 @@ export default function ScrollEffects() {
   useEffect(() => {
     const progressBar = progress.current
     const targets = document.querySelectorAll('[data-reveal]')
+    const header = document.querySelector('.site-header')
+    const hero = document.querySelector('.hero-visual')
+    const links = document.querySelectorAll('[data-section-link]')
+    const sections = Array.from(document.querySelectorAll('main .section[id]'))
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let activeSection = ''
     let frame = null
     let observer
 
-    function updateProgress() {
+    function updateScroll() {
       frame = null
+      const scroll = window.scrollY
       const distance = document.documentElement.scrollHeight - window.innerHeight
-      const fraction = distance > 0 ? Math.min(1, Math.max(0, window.scrollY / distance)) : 0
+      const fraction = distance > 0 ? Math.min(1, Math.max(0, scroll / distance)) : 0
+      const marker = header.offsetHeight + 48
+      const visibleSection = fraction >= 0.999 ? sections.at(-1) : sections.findLast((section) => section.getBoundingClientRect().top <= marker)
+      const sectionId = visibleSection?.id ?? ''
+      const drift = reducedMotion.matches ? 0 : Math.min(hero.clientHeight * 0.028, scroll * 0.075)
+
       progressBar.style.transform = `scaleX(${fraction})`
+      hero.style.setProperty('--hero-drift', `${drift}px`)
+
+      if (sectionId !== activeSection) {
+        activeSection = sectionId
+        for (const link of links) {
+          if (link.hash === `#${activeSection}`) link.setAttribute('aria-current', 'location')
+          else link.removeAttribute('aria-current')
+        }
+      }
     }
 
-    function scheduleProgress() {
-      if (frame === null) frame = window.requestAnimationFrame(updateProgress)
+    function scheduleUpdate() {
+      if (frame === null) frame = window.requestAnimationFrame(updateScroll)
     }
 
     if ('IntersectionObserver' in window) {
@@ -30,21 +51,30 @@ export default function ScrollEffects() {
       }, { rootMargin: '0px 0px -22px' })
 
       for (const target of targets) {
-        if (target.getBoundingClientRect().top < window.innerHeight - 22) continue
+        const bounds = target.getBoundingClientRect()
+        if (bounds.bottom < 0) continue
+        if (bounds.top < window.innerHeight - 36) {
+          target.dataset.reveal = 'shown'
+          continue
+        }
         target.dataset.reveal = 'waiting'
         observer.observe(target)
       }
     }
 
-    updateProgress()
-    window.addEventListener('scroll', scheduleProgress, { passive: true })
-    window.addEventListener('resize', scheduleProgress)
+    updateScroll()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    reducedMotion.addEventListener('change', scheduleUpdate)
 
     return () => {
       observer?.disconnect()
       for (const target of targets) target.dataset.reveal = ''
-      window.removeEventListener('scroll', scheduleProgress)
-      window.removeEventListener('resize', scheduleProgress)
+      for (const link of links) link.removeAttribute('aria-current')
+      hero.style.removeProperty('--hero-drift')
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      reducedMotion.removeEventListener('change', scheduleUpdate)
       if (frame !== null) window.cancelAnimationFrame(frame)
     }
   }, [])
