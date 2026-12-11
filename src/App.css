@@ -71,12 +71,6 @@
   animation: orb-drift-3 24s ease-in-out infinite alternate;
 }
 
-.ambient-canvas {
-  position: absolute;
-  inset: 0;
-  opacity: 0.9;
-}
-
 .ambient-grid-overlay {
   position: absolute;
   inset: 0;

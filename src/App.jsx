@@ -16,7 +16,7 @@ import './App.css'
 const marqueeStack = [
   'Python', 'Django', 'DRF', 'FastAPI', 'PostgreSQL', 'Apache Kafka',
   'Celery', 'Celery Beat', 'Redis', 'OpenAI API', 'RAG', 'Meta Graph API',
-  'React', 'Docker', 'Nginx', 'Linux hosting', 'GitLab CI/CD', 'JWT',
+   'Docker', 'Nginx', 'Linux hosting', 'GitLab CI/CD', 'JWT',
 ]
 
 const heroFocusAreas = [
